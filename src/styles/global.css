@@ -1,39 +1,146 @@
-@import "tailwindcss";
-@import "./theme.css";
-@import "./typography.css";
-@import "rehype-callouts/theme/obsidian";
+@import 'tailwindcss';
+@import './iconfont.css';
+@import './shiki.css';
+@import './markdown.css';
 
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+/* Dark mode uses the original [data-theme="dark"] attribute selector (the old tailwind.config darkMode setting) */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
-@layer base {
-  * {
-    @apply border-border outline-accent/75;
-    scrollbar-width: auto;
-    scrollbar-color: var(--color-muted) transparent;
+@theme {
+  /* Font stack and sizes: migrated here from the original tailwind.config.ts fontFamily / fontSize */
+  --font-sans:
+    'Noto Sans SC', 'Source Han Sans SC', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Source Han Serif', serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
+  /* The v3 config had font sizes without line heights (plain strings); use initial to restore "no line height set" behavior */
+  --text-xs--line-height: initial;
+  --text-sm--line-height: initial;
+  --text-base--line-height: initial;
+  --text-lg--line-height: initial;
+  --text-xl--line-height: initial;
+  --text-2xl--line-height: initial;
+  --text-3xl--line-height: initial;
+  --text-4xl--line-height: initial;
+  --text-5xl--line-height: initial;
+
+  --min-height-main: calc(100vh - 200px);
+}
+
+@theme inline {
+  /* Accent color uses the runtime-injected --color-accent (AccentColorInjector); inline to avoid a self-referencing variable */
+  --color-accent: rgb(var(--color-accent) / 1);
+}
+
+/* In v3, semantic colors lived in three separate namespaces (textColor/backgroundColor/
+   borderColor) with different values; Tailwind v4's single --color namespace can't express
+   that, so each is defined with @utility (class names and behavior unchanged). */
+@utility text-primary {
+  color: rgb(var(--color-text-primary));
+}
+
+@utility text-secondary {
+  color: rgb(var(--color-text-secondary));
+}
+
+@utility bg-root {
+  background-color: rgb(var(--color-bg-root));
+}
+
+@utility bg-primary {
+  background-color: rgb(var(--color-bg-primary));
+}
+
+@utility bg-secondary {
+  background-color: rgb(var(--color-bg-secondary));
+}
+
+@utility border-primary {
+  border-color: rgb(var(--color-border-primary));
+}
+
+@utility transition-bg-color {
+  transition-property: background-color;
+}
+
+/* @font-face moved to src/components/head/FontFace.astro and is generated dynamically (URLs need the deploy base prefix) */
+
+::selection {
+  background-color: rgb(var(--color-accent));
+  color: white;
+}
+
+[data-theme='dark'] ::selection {
+  background-color: rgb(var(--color-accent) / 0.3);
+}
+
+html {
+  color: rgb(var(--color-text-primary));
+  background-color: rgb(var(--color-bg-root));
+  scroll-padding-top: 64px;
+}
+
+html.gray {
+  filter: grayscale(1);
+}
+
+* {
+  scrollbar-width: thin;
+}
+
+/* Header menu active icon entrance (original framer-motion y:10→0 + opacity 0→1) */
+@keyframes menu-icon-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
-  a,
-  button,
-  #main-content {
-    @apply outline-accent outline-offset-1 focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-dashed;
-  }
-  button:not(:disabled),
-  [role="button"]:not(:disabled) {
-    cursor: pointer;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-@utility max-w-app {
-  @apply max-w-3xl;
+.menu-icon-in {
+  animation: menu-icon-in 0.3s ease both;
 }
 
-@utility app-layout {
-  @apply max-w-app mx-auto w-full px-4;
+/* Hand-written toast enter/exit animations (replacing react-toastify) */
+.toast-enter {
+  animation: toast-in 0.3s ease forwards;
 }
 
-@utility active-nav {
-  @apply underline decoration-wavy decoration-2 underline-offset-8;
+.toast-leave {
+  animation: toast-out 0.3s ease forwards;
 }
 
-:target {
-  scroll-margin-block: 1rem;
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(50%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes toast-out {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(50%);
+  }
 }

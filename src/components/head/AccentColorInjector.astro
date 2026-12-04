@@ -1,0 +1,43 @@
+---
+// Accent and theme color variables: all from static config.json, computed at build time and
+// rendered directly. Zero client JS (chroma-js is no longer bundled), no first-paint flash, and
+// no <style> accumulation across page changes.
+import chroma from 'chroma-js'
+import { color as themeColor } from '@/config.json'
+
+// Fixed site-wide accent (blue-gray): config.json keeps a single accent entry; no random picking.
+const accentColor = themeColor.accent[0]
+
+function rgbVal(color: chroma.Color) {
+  return color.rgb().join(' ')
+}
+
+const rootBgColor = {
+  light: chroma.mix('rgb(250,250,250)', accentColor.light, 0.05, 'rgb'),
+  // The dark root background matches the main bg-primary directly: it previously mixed accent
+  // into rgb(0,2,18) to derive navy rgb(19,24,40), which clashed with the charcoal content and
+  // showed as a color band outside the footer.
+  dark: chroma(themeColor.bg.primary.dark),
+}
+
+const cssVars = `html {
+  --color-accent: ${rgbVal(chroma(accentColor.light))};
+  --color-bg-root: ${rgbVal(rootBgColor.light)};
+  --color-bg-primary: ${rgbVal(chroma(themeColor.bg.primary.light))};
+  --color-bg-secondary: ${rgbVal(chroma(themeColor.bg.secondary.light))};
+  --color-text-primary: ${rgbVal(chroma(themeColor.text.primary.light))};
+  --color-text-secondary: ${rgbVal(chroma(themeColor.text.secondary.light))};
+  --color-border-primary: ${rgbVal(chroma(themeColor.border.primary.light))};
+}
+[data-theme='dark'] {
+  --color-accent: ${rgbVal(chroma(accentColor.dark))};
+  --color-bg-root: ${rgbVal(rootBgColor.dark)};
+  --color-bg-primary: ${rgbVal(chroma(themeColor.bg.primary.dark))};
+  --color-bg-secondary: ${rgbVal(chroma(themeColor.bg.secondary.dark))};
+  --color-text-primary: ${rgbVal(chroma(themeColor.text.primary.dark))};
+  --color-text-secondary: ${rgbVal(chroma(themeColor.text.secondary.dark))};
+  --color-border-primary: ${rgbVal(chroma(themeColor.border.primary.dark))};
+}`
+---
+
+<style is:inline set:html={cssVars}></style>

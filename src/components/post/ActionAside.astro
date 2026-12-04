@@ -1,0 +1,82 @@
+---
+// Share/donate buttons in the post's right sidebar. The dialogs themselves live in
+// ShareDialogs.astro (they must render at the top level of the page; otherwise the sidebar's
+// hidden lg:block would hide the whole subtree on mobile). This file only handles buttons and
+// script binding.
+import { sponsor } from '@/config.json'
+---
+
+<div
+  class="absolute left-0 bottom-0 flex flex-col gap-4"
+  style="transform: translateY(calc(100% + 24px))"
+>
+  <button
+    type="button"
+    aria-label="Share this post"
+    class="size-6 text-xl leading-none hover:text-accent"
+    data-share-open
+  >
+    <i class="iconfont icon-share"></i>
+  </button>
+  {sponsor.wechat && (
+    <button
+      type="button"
+      aria-label="Donate to author"
+      class="size-6 text-xl leading-none hover:text-accent"
+      data-donate-open
+    >
+      <i class="iconfont icon-user-heart"></i>
+    </button>
+  )}
+</div>
+
+<script>
+  import { copyText } from '@/utils/clipboard'
+
+  function initActionAside() {
+    const shareDialog = document.getElementById('share-dialog') as HTMLDialogElement | null
+    const donateDialog = document.getElementById('donate-dialog') as HTMLDialogElement | null
+
+    document.querySelectorAll('[data-share-open]').forEach((btn) => {
+      if ((btn as HTMLElement).dataset.bound === 'true') return
+      ;(btn as HTMLElement).dataset.bound = 'true'
+      btn.addEventListener('click', () => shareDialog?.showModal())
+    })
+    document.querySelectorAll('[data-donate-open]').forEach((btn) => {
+      if ((btn as HTMLElement).dataset.bound === 'true') return
+      ;(btn as HTMLElement).dataset.bound = 'true'
+      btn.addEventListener('click', () => donateDialog?.showModal())
+    })
+
+    if (shareDialog && shareDialog.dataset.bound !== 'true') {
+      shareDialog.dataset.bound = 'true'
+      const { url, text, via } = shareDialog.dataset
+      shareDialog.addEventListener('click', (e) => {
+        if (e.target === shareDialog) shareDialog.close()
+      })
+      shareDialog.querySelector('[data-share-twitter]')?.addEventListener('click', () => {
+        window.open(
+          `https://twitter.com/intent/tweet?url=${encodeURIComponent(url!)}&text=${encodeURIComponent(text!)}&via=${encodeURIComponent(via!)}`,
+        )
+      })
+      shareDialog.querySelector('[data-share-copy]')?.addEventListener('click', async () => {
+        const ok = await copyText(url!)
+        if (ok) {
+          window.toast?.success('Link copied to clipboard')
+        } else {
+          window.toast?.error('Copy failed — please copy manually')
+        }
+      })
+    }
+
+    if (donateDialog && donateDialog.dataset.bound !== 'true') {
+      donateDialog.dataset.bound = 'true'
+      donateDialog.addEventListener('click', (e) => {
+        if (e.target === donateDialog) donateDialog.close()
+      })
+    }
+  }
+
+  document.addEventListener('astro:page-load', initActionAside)
+  initActionAside()
+</script>

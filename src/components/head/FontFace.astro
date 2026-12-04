@@ -1,0 +1,33 @@
+---
+// Site-wide @font-face (Atkinson + iconfont): font files live under public/fonts, and URLs must
+// include the deploy base prefix. Hardcoded in plain CSS, Vite adds the base at build time but not
+// in dev (fonts 404 in dev), so generate them dynamically with withBase() to keep dev and build
+// consistent.
+import { withBase } from '@/utils/url'
+
+const fontCss = `@font-face {
+  font-family: 'Atkinson';
+  src: url('${withBase('/fonts/atkinson-regular.woff')}') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson';
+  src: url('${withBase('/fonts/atkinson-bold.woff')}') format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'iconfont';
+  /* Project id 4528205 */
+  src:
+    url('${withBase('/fonts/iconfont.woff2')}?t=1716210197380') format('woff2'),
+    url('${withBase('/fonts/iconfont.woff')}?t=1716210197380') format('woff'),
+    url('${withBase('/fonts/iconfont.ttf')}?t=1716210197380') format('truetype');
+}
+`
+---
+
+<style set:html={fontCss}></style>

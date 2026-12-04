@@ -1,0 +1,37 @@
+---
+// Replaces the original React ReadingProgress: the percentage shares the single source of truth
+// in src/scripts/reading-progress.ts with the header progress bar; this only rounds and displays it.
+---
+
+<div>
+  <span class="text-sm">
+    Progress <span id="reading-progress">0</span>%
+  </span>
+</div>
+
+<script>
+  import { onScrollStateChange, startScrollTracking } from '@/scripts/scroll'
+  import { getReadingProgress } from '@/scripts/reading-progress'
+
+  function updateProgress() {
+    const el = document.getElementById('reading-progress')
+    if (!el) return
+    if (!document.querySelector('#markdown-wrapper')) return
+
+    el.textContent = String(Math.floor(getReadingProgress() * 100))
+  }
+
+  function initProgress() {
+    startScrollTracking()
+    updateProgress()
+  }
+
+  const w = window
+  if (!w.__readingProgressBound) {
+    w.__readingProgressBound = true
+    onScrollStateChange(updateProgress)
+  }
+
+  document.addEventListener('astro:page-load', initProgress)
+  initProgress()
+</script>

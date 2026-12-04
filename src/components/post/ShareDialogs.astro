@@ -1,0 +1,129 @@
+---
+// Share/donate dialogs: split out from ActionAside and rendered at the top level of the
+// post page. Reason: ActionAside's buttons live in the right sidebar (hidden lg:block); if
+// the dialog were inside it, the whole subtree would be display:none on mobile and the
+// dialog wouldn't render even in the top layer.
+// QR code: generated as static SVG at build time with qrcode@1.5.4 (zero client JS).
+import { sponsor, site } from '@/config.json'
+import { withBase } from '@/utils/url'
+import QRCode from 'qrcode'
+
+interface Props {
+  title: string
+  slug: string
+}
+
+const { title, slug } = Astro.props
+
+// slug is root-relative; add the base first, then build the full site URL, otherwise the subpath gets swallowed by new URL's absolute path
+const url = new URL(withBase(slug), site.url).href
+const text = title
+const qrSvg = await QRCode.toString(url, { type: 'svg', width: 180, margin: 0 })
+---
+
+<dialog
+  id="share-dialog"
+  class="bg-transparent border-none p-0 outline-none max-w-none max-h-none"
+  data-url={url}
+  data-text={text}
+  data-via={site.title}
+>
+  <div class="share-panel bg-primary text-primary rounded-2xl p-2 w-[420px] max-w-[calc(100vw-2rem)] border border-primary flex flex-col">
+    <h2 class="px-3 py-1 font-bold">Share this post</h2>
+    <hr class="my-2 border-primary" />
+    <div class="px-3 py-2 grid grid-cols-1 sm:grid-cols-[180px_1fr] justify-items-center sm:justify-items-stretch gap-4 sm:gap-3">
+      <div class="size-[180px] max-w-full [&>svg]:size-full" set:html={qrSvg} />
+      <div class="flex flex-col justify-center gap-2">
+        <div class="text-sm text-secondary">Share to...</div>
+        <ul class="flex flex-col gap-2">
+          <li
+            class="px-2 py-1 flex gap-2 cursor-pointer rounded-md hover:bg-secondary"
+            role="button"
+            aria-label="Share to Twitter"
+            data-share-twitter
+          >
+            <i class="iconfont text-accent icon-x"></i>
+            <span>Twitter</span>
+          </li>
+          <li
+            class="px-2 py-1 flex gap-2 cursor-pointer rounded-md hover:bg-secondary"
+            role="button"
+            aria-label="Copy link"
+            data-share-copy
+          >
+            <i class="iconfont text-accent icon-link"></i>
+            <span>Copy link</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+{sponsor.wechat && (
+  <dialog
+    id="donate-dialog"
+    class="bg-transparent border-none p-0 outline-none max-w-none max-h-none"
+  >
+    <div class="donate-panel text-primary">
+      <h2 class="text-center mb-5">Thank you for your support!</h2>
+      <div class="flex flex-wrap gap-4 justify-center">
+        <img
+          class="object-cover"
+          width="300"
+          height="300"
+          src={withBase(sponsor.wechat)}
+          alt="Donation QR code"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    </div>
+  </dialog>
+)}
+
+<style>
+  /* Tailwind preflight resets dialog margins, so the UA's centering fails and the panel
+     sticks to the top-left; explicitly restore centering with fixed + inset 0 + margin auto
+     (same approach as SearchPanel). */
+  #share-dialog,
+  #donate-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: fit-content;
+    height: fit-content;
+    max-width: calc(100vw - 2rem);
+  }
+  #share-dialog::backdrop,
+  #donate-dialog::backdrop {
+    background: rgb(31 41 55 / 0.4);
+    backdrop-filter: blur(4px);
+  }
+  #share-dialog[open] .share-panel {
+    animation: share-panel-in 0.25s ease-out;
+  }
+  @keyframes share-panel-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  #donate-dialog[open] .donate-panel {
+    animation: donate-panel-in 0.25s ease-out;
+  }
+  @keyframes donate-panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>

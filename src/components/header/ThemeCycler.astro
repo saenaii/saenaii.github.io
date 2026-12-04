@@ -1,0 +1,73 @@
+---
+// Theme switcher (the only control site-wide, shared by desktop and mobile): one icon
+// cycling three states (light → system → dark → light). The icon shows the current mode;
+// clicking advances to the next. Logic lives in applyThemeMode from utils/theme (storage
+// key remains gyoza-theme). The old desktop segmented ThemeSwitch was removed on
+// 2026-12-01 — after the header lost its circular backgrounds, both breakpoints use a bare
+// icon and a single set of logic. Icon visibility is driven by <html data-theme-mode>
+// (written on first paint by ThemeLoader and synced by applyThemeMode on every switch);
+// CSS decides which icon is visible. The system-mode media listener also lives in this
+// file's script (formerly ThemeSwitch logic).
+---
+
+<button
+  class="theme-cycler size-10 md:size-11 flex items-center justify-center text-[19px] md:text-lg hover:text-accent transition-colors"
+  type="button"
+  aria-label="Switch theme (light / system / dark)"
+>
+  <i class="iconfont icon-sun tc-icon tc-light" aria-hidden="true"></i>
+  <i class="iconfont icon-computer tc-icon tc-system" aria-hidden="true"></i>
+  <i class="iconfont icon-moon tc-icon tc-dark" aria-hidden="true"></i>
+</button>
+
+<style is:global>
+  .theme-cycler .tc-icon {
+    display: none;
+  }
+  :root[data-theme-mode='light'] .theme-cycler .tc-light {
+    display: block;
+  }
+  :root[data-theme-mode='system'] .theme-cycler .tc-system {
+    display: block;
+  }
+  :root[data-theme-mode='dark'] .theme-cycler .tc-dark {
+    display: block;
+  }
+  /* Before data-theme-mode is written (script not yet run), show the system icon first,
+     matching the default mode and avoiding a blank control */
+  :root:not([data-theme-mode]) .theme-cycler .tc-system {
+    display: block;
+  }
+</style>
+
+<script>
+  import { applyThemeMode, changePageTheme, getLocalTheme } from '@/utils/theme'
+
+  const ORDER = ['light', 'system', 'dark']
+
+  function initThemeCycler() {
+    document.querySelectorAll<HTMLButtonElement>('.theme-cycler').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return
+      btn.dataset.bound = 'true'
+      btn.addEventListener('click', () => {
+        const current = getLocalTheme()
+        const next = ORDER[(ORDER.indexOf(current) + 1) % ORDER.length]
+        applyThemeMode(next)
+      })
+    })
+    applyThemeMode(getLocalTheme())
+  }
+
+  const w = window
+  if (!w.__themeMediaBound) {
+    w.__themeMediaBound = true
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+      if (getLocalTheme() === 'system') {
+        changePageTheme(event.matches ? 'dark' : 'light')
+      }
+    })
+  }
+
+  document.addEventListener('astro:page-load', initThemeCycler)
+  initThemeCycler()
+</script>

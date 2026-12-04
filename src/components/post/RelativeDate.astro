@@ -1,0 +1,31 @@
+---
+// Replaces the original React RelativeDate: formats the date server-side, then a client script
+// replaces it with relative time using the original utils/date rules.
+import { getFormattedDate } from '@/utils/date'
+
+interface Props {
+  date: Date
+}
+
+const { date } = Astro.props
+---
+
+<span data-relative-date={date.toISOString()}>{getFormattedDate(date)}</span>
+
+<script>
+  import { getRelativeTime } from '@/utils/date'
+
+  function initRelativeDates() {
+    document.querySelectorAll<HTMLElement>('[data-relative-date]').forEach((el) => {
+      if (el.dataset.replaced === 'true') return
+      const relative = getRelativeTime(new Date(el.dataset.relativeDate!))
+      if (relative) {
+        el.textContent = relative
+        el.dataset.replaced = 'true'
+      }
+    })
+  }
+
+  document.addEventListener('astro:page-load', initRelativeDates)
+  initRelativeDates()
+</script>

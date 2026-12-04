@@ -1,0 +1,35 @@
+---
+// Replaces the original React Outdate: the day difference is deterministic, so compute it
+// server-side and render directly (fade-in via CSS animation).
+import { getDiffInDays, getFormattedDate } from '@/utils/date'
+
+interface Props {
+  lastMod: Date
+}
+
+const { lastMod } = Astro.props
+const isShow = getDiffInDays(lastMod) > 30
+---
+
+{isShow && (
+  <div class="outdate flex justify-center text-sm p-4 rounded-lg bg-amber-300/10 border border-amber-300">
+    <span>
+      This post was last updated on {getFormattedDate(lastMod)}. Some content may be out of date —
+      feel free to reach out if anything looks wrong.
+    </span>
+  </div>
+)}
+
+<style>
+  .outdate {
+    animation: outdate-in 0.3s ease-out;
+  }
+  @keyframes outdate-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+</style>

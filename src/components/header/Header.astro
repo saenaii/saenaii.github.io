@@ -1,0 +1,371 @@
+---
+// Reimplementation of the original React header suite (Header/HeaderContent/
+// HeaderMeta/AnimatedLogo/BluredBackground/HeaderDrawer/hooks): server-rendered
+// markup plus vanilla scripts driving scroll state.
+// Behavior matches the original:
+// - Mobile (<md): the frosted header background opacity ramps linearly from 60 to 120
+//   on scroll (two decimal places); from md up, a persistent full-width background layer
+//   is used (tablet and desktop unified on 2026-11-25; the old md glow pill menu was removed)
+// - Full-width header (md+): brand wordmark on the left, horizontal menu (active page in
+//   accent color + bold + solid underline at the bottom edge)
+// - Two-state header on post pages (direction-aware + 8px cumulative hysteresis): at the
+//   top and while scrolling up, brand + menu are shown; after scrolling down past 60px,
+//   they swap with the post meta; the old floating pill menu is gone, leaving this single
+//   navigation behavior site-wide
+// 2026-12-01 mobile navigation refactor (drawer removed):
+// - Brand moved left (matching desktop): avatar + site wordmark; in meta state the brand
+//   collapses on mobile to make room for the title
+// - Right-side actions are bare icons (no circular frosted background; desktop circles
+//   removed on 2026-12-01): theme, search, hamburger
+// - Theme toggle stays in the header as the only control site-wide: ThemeCycler cycles
+//   three states with one icon (see utils/theme); the old desktop segmented ThemeSwitch
+//   was removed
+// - Hamburger is hand-drawn with three lines that morph into an X and double as close;
+//   the menu is a full-screen panel: centered large text, active page in accent color +
+//   bold + underline, navigation only
+import { menus, author, site } from '@/config.json'
+import SearchPanel from './SearchPanel.astro'
+import ThemeCycler from './ThemeCycler.astro'
+import { withBase } from '@/utils/url'
+
+interface Props {
+  title?: string
+  description?: string
+}
+
+const { title = '', description = '' } = Astro.props
+
+const hasMeta = title !== '' && description !== ''
+// Astro.url.pathname includes the deploy base (e.g. /astro-folio/archives), while
+// config menu.link values are root-relative (/archives): strip the base before
+// comparing, otherwise active-page highlighting breaks under a subpath.
+const basePrefix = import.meta.env.BASE_URL.replace(/\/$/, '')
+const rawPath = Astro.url.pathname
+const strippedPath =
+  basePrefix && (rawPath === basePrefix || rawPath.startsWith(`${basePrefix}/`))
+    ? rawPath.slice(basePrefix.length) || '/'
+    : rawPath
+const pathName = strippedPath === '/' ? '/' : strippedPath.replace(/\/$/, '')
+
+const menuItems = menus.map((menu) => ({ ...menu, isActive: pathName === menu.link }))
+---
+
+<header
+  class="fixed top-0 inset-x-0 h-[64px] md:h-[80px] z-10 overflow-hidden"
+  data-has-meta={hasMeta}
+>
+  <div
+    id="header-bg"
+    class="md:hidden absolute inset-0 -z-1 border-b border-primary bg-white/70 dark:bg-zinc-800/70 backdrop-saturate-150 backdrop-blur-lg transform-gpu"
+    style="opacity: 0"
+  ></div>
+  {/* Persistent full-width header background (md+): translucent + frosted + bottom hairline */}
+  <div
+    class="hidden md:block absolute inset-0 -z-1 border-b border-primary bg-white/70 dark:bg-zinc-800/70 backdrop-blur-lg"
+    aria-hidden="true"
+  ></div>
+  <div class="max-w-[1100px] h-full px-4 md:px-8 mx-auto grid grid-cols-[auto_1fr_auto]">
+    <div id="brand-cell" class="flex items-center overflow-hidden">
+      {/* Brand (left-aligned everywhere): logo + site wordmark; slightly smaller on mobile */}
+      <a class="flex items-center gap-2 md:gap-3 shrink-0" href={withBase('/')} title="Nav to home">
+        <img
+          class="size-9 md:size-[44px] select-none object-cover rounded-xl md:rounded-2xl"
+          src={withBase(author.avatar)}
+          alt="Site owner avatar"
+        />
+        <span class="text-[17px] md:text-[21px] font-bold leading-none tracking-tight whitespace-nowrap">
+          {site.title}
+        </span>
+      </a>
+    </div>
+    <div class="relative flex items-center justify-center">
+      <div id="header-menu-wrap" class="hidden md:block md:h-full transition-opacity duration-300">
+        {/* Horizontal menu (md+): shares the brand row; active page in accent + bold + solid bottom underline */}
+        <nav id="header-menu-lg" class="hidden md:block h-full" aria-label="Main navigation">
+          <div class="flex h-full gap-10">
+            {menuItems.map((menu) => (
+              <a
+                class:list={[
+                  'relative flex items-center gap-2 px-1 text-[15px]',
+                  menu.isActive ? 'text-accent font-semibold' : 'hover:text-accent',
+                ]}
+                href={withBase(menu.link)}
+              >
+                {menu.isActive && <i class:list={['iconfont menu-icon-in', menu.icon]} />}
+                <span>{menu.name}</span>
+                {menu.isActive && <span class="absolute inset-x-0 bottom-0 h-[2px] bg-accent" />}
+              </a>
+            ))}
+          </div>
+        </nav>
+      </div>
+      {hasMeta && (
+        <div
+          id="header-meta"
+          class="absolute inset-0 z-1 flex items-center justify-between md:px-10 opacity-0 translate-y-5 pointer-events-none transition-all duration-300"
+        >
+          <div class="grow min-w-0">
+            <div class="text-secondary text-xs truncate">{description}</div>
+            <h2 class="truncate text-lg">{title}</h2>
+          </div>
+        </div>
+      )}
+    </div>
+    <div class="flex items-center justify-center md:justify-end gap-0.5 md:gap-3">
+      <ThemeCycler />
+      <button
+        id="search-open"
+        class="size-10 md:size-11 flex items-center justify-center text-[19px] md:text-lg hover:text-accent transition-colors"
+        type="button"
+        aria-label="Search"
+      >
+        <i class="iconfont icon-search"></i>
+      </button>
+      <button
+        id="menu-toggle"
+        class="burger md:hidden size-10 flex flex-col items-start justify-center gap-[5px] pl-[11px]"
+        type="button"
+        aria-label="Open or close menu"
+        aria-expanded="false"
+        aria-controls="menu-panel"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+{/* Full-screen mobile menu panel (below the header; the hamburger morphs into an X that also closes it; navigation only) */}
+<div
+  id="menu-panel"
+  class="md:hidden fixed inset-0 z-[9] bg-primary opacity-0 invisible pointer-events-none transition-opacity duration-200"
+  aria-hidden="true"
+>
+  <nav
+    class="h-full flex flex-col items-center justify-center gap-1 px-8"
+    aria-label="Mobile navigation"
+  >
+    {menuItems.map((menu) => (
+      <a
+        href={withBase(menu.link)}
+        class:list={[
+          'menu-panel-link relative px-4 py-3 text-[22px] leading-none',
+          menu.isActive ? 'text-accent font-semibold' : '',
+        ]}
+      >
+        {menu.name}
+        {menu.isActive && (
+          <span class="absolute left-1/2 -translate-x-1/2 bottom-0 h-[2px] w-6 rounded-full bg-accent" />
+        )}
+      </a>
+    ))}
+  </nav>
+</div>
+
+<SearchPanel />
+
+<style>
+  /* Hand-drawn three-line hamburger: left-aligned, uneven lengths (18/12/15, like the
+     ragged edge of three lines of text), with the longest line matching the visual width
+     of the icon glyphs next to it; on click it morphs into an X — when opening, the three
+     lines first equalize to 18 then rotate; the X is symmetric (top bar moves down and
+     rotates, middle bar fades, bottom bar moves up and counter-rotates) */
+  .burger span {
+    display: block;
+    height: 2px;
+    border-radius: 9999px;
+    background: currentColor;
+    transition:
+      transform 0.25s ease,
+      opacity 0.2s ease,
+      width 0.25s ease;
+  }
+  .burger span:nth-child(1) {
+    width: 18px;
+  }
+  .burger span:nth-child(2) {
+    width: 12px;
+  }
+  .burger span:nth-child(3) {
+    width: 15px;
+  }
+  .burger.open span {
+    width: 18px;
+  }
+  .burger.open span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .burger.open span:nth-child(2) {
+    opacity: 0;
+  }
+  .burger.open span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+  /* Post-page meta state: on mobile the brand collapses (width to zero + fade) to give
+     the whole row to the post title; from md up the brand stays put (no rules outside
+     the media query) */
+  @media (max-width: 767.98px) {
+    #brand-cell {
+      transition: opacity 0.3s ease;
+    }
+    #brand-cell.brand-off {
+      width: 0;
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  import { getScrollState, onScrollStateChange, startScrollTracking } from '@/scripts/scroll'
+
+  // Hysteresis state for the two-state header lives on window: the scroll callback is
+  // registered once and scripts re-run after View Transitions soft navigation, so state
+  // must survive closures and pages — a local variable inside a closure won't work.
+  interface HeaderMetaState {
+    meta: boolean
+    minY: number
+    maxY: number
+  }
+
+  function getHeaderMetaState(): HeaderMetaState {
+    const w = window
+    if (!w.__headerMetaState) w.__headerMetaState = { meta: false, minY: 0, maxY: 0 }
+    return w.__headerMetaState
+  }
+
+  function resetHeaderMetaState(y: number) {
+    const s = getHeaderMetaState()
+    s.meta = false
+    s.minY = y
+    s.maxY = y
+  }
+
+  function applyScrollState() {
+    const { y } = getScrollState()
+    const header = document.querySelector<HTMLElement>('header[data-has-meta]')
+    if (!header) return
+    const hasMeta = header.dataset.hasMeta === 'true'
+
+    // Frosted background opacity: 0 below 60, 1 above 120, linear in between (two decimals)
+    const bg = document.getElementById('header-bg')
+    if (bg) {
+      let opacity: number
+      if (y >= 120) opacity = 1
+      else if (y <= 60) opacity = 0
+      else opacity = Math.floor(((y - 60) / 60) * 100) / 100
+      bg.style.opacity = String(opacity)
+    }
+
+    // Two-state header on post pages (direction-aware + 8px cumulative hysteresis):
+    // at the top (y<60) always normal; from the lowest point, cumulative downward scroll
+    // ≥8px and past 60 → meta state; in meta state, cumulative upward scroll ≥8px from
+    // the highest point → back to normal. Small jitter around the threshold does not toggle.
+    const hs = getHeaderMetaState()
+    if (!hasMeta || y < 60) {
+      hs.meta = false
+      hs.minY = y
+      hs.maxY = y
+    } else if (!hs.meta) {
+      hs.minY = Math.min(hs.minY, y)
+      if (y - hs.minY >= 8) {
+        hs.meta = true
+        hs.maxY = y
+      }
+    } else {
+      hs.maxY = Math.max(hs.maxY, y)
+      if (hs.maxY - y >= 8) {
+        hs.meta = false
+        hs.minY = y
+      }
+    }
+    const showMeta = hasMeta && hs.meta
+
+    const meta = document.getElementById('header-meta')
+    if (meta) {
+      meta.classList.toggle('opacity-0', !showMeta)
+      meta.classList.toggle('translate-y-5', !showMeta)
+      meta.classList.toggle('pointer-events-none', !showMeta)
+    }
+
+    const menuWrap = document.getElementById('header-menu-wrap')
+    if (menuWrap) {
+      menuWrap.classList.toggle('opacity-0', showMeta)
+      menuWrap.classList.toggle('pointer-events-none', showMeta)
+    }
+
+    // Mobile meta state: collapse the brand to make room for the title (CSS only applies below md; no effect on desktop)
+    const brandCell = document.getElementById('brand-cell')
+    if (brandCell) {
+      brandCell.classList.toggle('brand-off', showMeta)
+    }
+  }
+
+  function setMenu(open: boolean) {
+    const panel = document.getElementById('menu-panel')
+    const toggle = document.getElementById('menu-toggle')
+    if (!panel || !toggle) return
+    panel.classList.toggle('opacity-0', !open)
+    panel.classList.toggle('invisible', !open)
+    panel.classList.toggle('pointer-events-none', !open)
+    panel.setAttribute('aria-hidden', String(!open))
+    toggle.classList.toggle('open', open)
+    toggle.setAttribute('aria-expanded', String(open))
+    document.documentElement.classList.toggle('overflow-hidden', open)
+  }
+
+  function closeMenu() {
+    setMenu(false)
+  }
+
+  function initHeader() {
+    startScrollTracking()
+    // New pages (including View Transition soft navigations) start in normal state; anchor the hysteresis extremes to the current scroll position
+    resetHeaderMetaState(getScrollState().y)
+    applyScrollState()
+    closeMenu()
+
+    const toggle = document.getElementById('menu-toggle')
+    if (toggle && toggle.dataset.bound !== 'true') {
+      toggle.dataset.bound = 'true'
+      toggle.addEventListener('click', () => {
+        const panel = document.getElementById('menu-panel')
+        setMenu(panel?.classList.contains('opacity-0') ?? false)
+      })
+    }
+    document.querySelectorAll<HTMLElement>('.menu-panel-link').forEach((a) => {
+      if (a.dataset.bound === 'true') return
+      a.dataset.bound = 'true'
+      a.addEventListener('click', closeMenu)
+    })
+
+    const searchBtn = document.getElementById('search-open')
+    if (searchBtn && searchBtn.dataset.bound !== 'true') {
+      searchBtn.dataset.bound = 'true'
+      searchBtn.addEventListener('click', () => window.__openSearch?.())
+    }
+  }
+
+  const w = window
+  if (!w.__headerScrollBound) {
+    w.__headerScrollBound = true
+    onScrollStateChange(applyScrollState)
+  }
+  if (!w.__menuEscBound) {
+    w.__menuEscBound = true
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeMenu()
+    })
+  }
+  if (!w.__menuResizeBound) {
+    w.__menuResizeBound = true
+    // When the menu is open, force the window to desktop width: the panel is hidden by md:hidden, but the <html> scroll lock is not released automatically
+    window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+      if (e.matches) closeMenu()
+    })
+  }
+
+  document.addEventListener('astro:page-load', initHeader)
+  initHeader()
+</script>

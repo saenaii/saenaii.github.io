@@ -1,0 +1,75 @@
+---
+// Comments: giscus (zero backend; comment data lives in the repo's GitHub Discussions).
+// Toggle and parameters come from the comments section of src/config.json: rendered only
+// when enable=true and repoId/categoryId are non-empty. Per-post control stays in the
+// frontmatter comments field (see pages/posts/[...slug].astro).
+// Theme: a single merged stylesheet, folio-auto.css (light base, dark via
+// prefers-color-scheme). The global styles below map <html data-theme> to color-scheme,
+// so media queries inside the comment iframe flip too; switching themes recolors the
+// widget with pure CSS: no messages, no stylesheet swap, no reload.
+import { comments } from '@/config.json'
+import { withBase } from '@/utils/url'
+
+const giscus = comments.giscus
+// Custom theme: the official giscus theme recolored for Folio's palette (public/giscus/folio-auto.css), light and dark combined.
+const themeUrl = new URL(withBase('/giscus/folio-auto.css'), Astro.url).href
+const enabled = comments.enable && giscus.repo && giscus.repoId && giscus.categoryId
+---
+
+{enabled && (
+  <>
+    <section class="mt-12" aria-label="Comments">
+      <div id="giscus-container" />
+    </section>
+    <style is:global>
+      /* Pass the site's light/dark mode into the comment iframe: color-scheme determines prefers-color-scheme inside the iframe */
+      html[data-theme='light'] {
+        color-scheme: light;
+      }
+      html[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      html[data-theme='light'] .giscus-frame {
+        color-scheme: light;
+      }
+      html[data-theme='dark'] .giscus-frame {
+        color-scheme: dark;
+      }
+    </style>
+    <script
+      define:vars={{
+        repo: giscus.repo,
+        repoId: giscus.repoId,
+        category: giscus.category,
+        categoryId: giscus.categoryId,
+        themeUrl,
+      }}
+    >
+      function loadGiscus() {
+        const container = document.getElementById('giscus-container')
+        if (!container || container.dataset.loaded === 'true') return
+        container.dataset.loaded = 'true'
+        const script = document.createElement('script')
+        script.src = 'https://giscus.app/client.js'
+        script.async = true
+        script.crossOrigin = 'anonymous'
+        script.setAttribute('data-repo', repo)
+        script.setAttribute('data-repo-id', repoId)
+        script.setAttribute('data-category', category)
+        script.setAttribute('data-category-id', categoryId)
+        script.setAttribute('data-mapping', 'pathname')
+        script.setAttribute('data-strict', '0')
+        script.setAttribute('data-reactions-enabled', '1')
+        script.setAttribute('data-emit-metadata', '0')
+        script.setAttribute('data-input-position', 'top')
+        script.setAttribute('data-lang', 'en')
+        script.setAttribute('data-loading', 'lazy')
+        script.setAttribute('data-theme', themeUrl)
+        container.appendChild(script)
+      }
+
+      document.addEventListener('astro:page-load', loadGiscus)
+      loadGiscus()
+    </script>
+  </>
+)}

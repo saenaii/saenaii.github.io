@@ -1,0 +1,111 @@
+{
+  "site": {
+    "url": "https://saenaii.github.io",
+    "title": "Chisato's Blog",
+    "description": "Notes on software, learning, and everything in between.",
+    "keywords": "Chisato, blog, software, programming, notes",
+    "lang": "en",
+    "favicon": "/logo.svg",
+    "appleTouchIcon": "/apple-touch-icon.png",
+    "ogImage": "/og-image.png"
+  },
+  "author": {
+    "name": "Chisato",
+    "twitterId": "",
+    "avatar": "/logo.svg"
+  },
+  "hero": {
+    "name": "Chisato",
+    "bio": "I write about software, tools, and ideas I'm exploring. Some posts are polished essays; others are working notes. This is my corner of the internet for things worth keeping.",
+    "socials": [
+      {
+        "name": "GitHub",
+        "icon": "icon-github",
+        "url": "https://github.com/saenaii",
+        "color": "rgb(24, 23, 23)"
+      }
+    ]
+  },
+  "color": {
+    "accent": [
+      {
+        "light": "#40586E",
+        "dark": "#9FB8CC"
+      }
+    ],
+    "bg": {
+      "primary": {
+        "light": "#ffffff",
+        "dark": "#1c1c1e"
+      },
+      "secondary": {
+        "light": "#f4f4f5",
+        "dark": "#27272a"
+      }
+    },
+    "text": {
+      "primary": {
+        "light": "#373a3c",
+        "dark": "#ffffff"
+      },
+      "secondary": {
+        "light": "#696972",
+        "dark": "#d1d5db"
+      }
+    },
+    "border": {
+      "primary": {
+        "light": "#e4e4e7",
+        "dark": "#3f3f46"
+      }
+    }
+  },
+  "menus": [
+    {
+      "name": "Home",
+      "link": "/",
+      "icon": "icon-pantone"
+    },
+    {
+      "name": "Archives",
+      "link": "/archives",
+      "icon": "icon-archive"
+    },
+    {
+      "name": "About",
+      "link": "/about",
+      "icon": "icon-ghost"
+    }
+  ],
+  "posts": {
+    "perPage": 10
+  },
+  "footer": {
+    "startTime": "2026-12-04T00:00:00+08:00"
+  },
+  "sponsor": {
+    "wechat": ""
+  },
+  "analytics": {
+    "enable": false,
+    "google": {
+      "measurementId": ""
+    },
+    "umami": {
+      "serverUrl": "",
+      "websiteId": ""
+    },
+    "microsoftClarity": {
+      "projectId": ""
+    }
+  },
+  "comments": {
+    "enable": false,
+    "giscus": {
+      "repo": "",
+      "repoId": "",
+      "category": "",
+      "categoryId": ""
+    }
+  }
+}

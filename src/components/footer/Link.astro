@@ -1,0 +1,24 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import { withBase } from '@/utils/url'
+
+interface Props extends HTMLAttributes<'a'> {
+  href: string
+}
+
+const { href, ...attrs } = Astro.props
+
+const isExternal = /^https?:\/\//i.test(href)
+// Root-relative internal links get the deploy base prefix (callers keep writing root-relative paths)
+const finalHref = isExternal ? href : withBase(href)
+---
+
+<a
+  class="hover:text-accent"
+  href={finalHref}
+  target={isExternal ? '_blank' : undefined}
+  rel={isExternal ? 'noopener noreferrer' : undefined}
+  {...attrs}
+>
+  <slot />
+</a>

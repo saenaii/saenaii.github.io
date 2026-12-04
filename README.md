@@ -1,54 +1,56 @@
 # Chisato's Blog
 
 My personal blog, built with [Astro](https://astro.build/) and the
-[AstroPaper](https://github.com/satnaing/astro-paper) theme. Published with
-GitHub Pages at **https://saenaii.github.io/**.
+[Folio](https://github.com/ethanmakes/astro-folio) theme. Published with GitHub
+Pages at **https://saenaii.github.io/**.
 
 ## Stack
 
 - Astro 7 + TypeScript
 - Tailwind CSS 4
-- MDX + Pagefind search
+- Pagefind full-text search
+- KaTeX math, syntax highlighting, image lightbox
 - GitHub Actions → GitHub Pages
 
 ## Local development
 
-Requires Node.js 22.23.4+ and pnpm 11.
+Requires Node.js 22.12+ and pnpm.
 
 ```bash
 pnpm install
 pnpm dev        # http://localhost:4321
 ```
 
-Other useful commands:
+Other commands:
 
 ```bash
 pnpm build      # type-check, build, and index search
 pnpm preview    # preview the production build
-pnpm lint
-pnpm format
+pnpm new-post   # scaffold a new post interactively
+pnpm lint       # format with Prettier
 ```
 
 ## Writing
 
-Posts live in `src/content/posts/`. Add a `.md` or `.mdx` file with frontmatter:
+Posts live in `src/content/posts/` as Markdown. Frontmatter:
 
 ```yaml
 ---
-author: Chisato
-pubDatetime: 2026-12-04T22:00:00+08:00
 title: My post title
-featured: false
+date: 2026-12-04
+summary: 'A one-line summary for listings and SEO.'
+category: Notes
+tags: [astro, writing]
 draft: false
-tags:
-  - notes
-description: "A one-line summary for SEO and listings."
+sticky: 0
 ---
-Your content here.
 ```
 
-Site-wide settings (title, author, socials, edit links) are in
-`astro-paper.config.ts`.
+Other frontmatter fields: `lastMod`, `cover`, `series`, `seriesOrder`,
+`comments`. Site-wide settings (title, author, menus, colors, socials) live in
+`src/config.json`.
+
+Pages such as `/about` are Markdown files in `src/content/spec/`.
 
 ## Deployment
 
@@ -58,14 +60,18 @@ site and publishes it to GitHub Pages.
 One-time setup: in the repository, go to **Settings → Pages** and set
 **Source** to **GitHub Actions**.
 
-> The repository must be named `saenaii.github.io` for GitHub User Pages.
+> For GitHub User Pages, the repository must be named `saenaii.github.io`.
 
 ## Secrets
 
 No credentials or environment-specific values are committed. `.env*` files are
-ignored by Git; only public build-time variables belong in `.env` and they must
-never contain secrets.
+ignored by Git. Never put secrets in `src/config.json` — it is public and
+shipped to the browser.
 
-## License
+## Credits
 
-Theme code is MIT licensed (see `LICENSE`). Post content is © Chisato.
+Theme: [Folio](https://github.com/ethanmakes/astro-folio) by Ethan, rebuilt
+from [astro-gyoza](https://github.com/lxchapu/astro-gyoza) by lxchapu. MIT
+licensed — see `LICENSE`.
+
+Post content is © Chisato.

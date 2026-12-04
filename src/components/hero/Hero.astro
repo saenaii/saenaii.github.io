@@ -1,0 +1,78 @@
+---
+// Home masthead (a redesign of the original full-screen Hero): magazine masthead structure —
+// serif wordmark, bio, stats row, thick/thin double rule, and category row. All content comes
+// from config and the post collection; nothing is hardcoded.
+import { hero } from '@/config.json'
+import SocialList from './SocialList.astro'
+import { withBase } from '@/utils/url'
+import { getSortedPosts, getAllPostsWordCount, getAllCategories } from '@/utils/content'
+
+const posts = await getSortedPosts()
+const wordCount = await getAllPostsWordCount()
+const categories = await getAllCategories()
+
+const wordCountStr = wordCount.toLocaleString('en-US')
+---
+
+<section class="mx-auto max-w-[1100px] px-4 md:px-8 pt-12 md:pt-16 lg:pt-20">
+  <h1
+    class="font-serif font-bold text-primary leading-none tracking-[-0.01em] text-[clamp(2.75rem,6vw,4.25rem)]"
+    set:html={`${hero.name}<span class="text-accent">.</span>`}
+  />
+
+  <p class="mt-5 max-w-[640px] text-[15px] md:text-base leading-[1.9] text-secondary">{hero.bio}</p>
+
+  <div class="mt-9 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+    <p class="flex flex-wrap items-center gap-x-3 text-[13px] tracking-wide text-secondary">
+      <span>
+        <span class="font-semibold text-primary tabular-nums">{posts.length}</span>
+        {posts.length === 1 ? ' post' : ' posts'}
+      </span>
+      <span aria-hidden="true" class="text-zinc-300 dark:text-zinc-600">
+        /
+      </span>
+      <span>
+        <span class="font-semibold text-primary tabular-nums">{wordCountStr}</span>
+        {wordCount === 1 ? ' word' : ' words'}
+      </span>
+      <span aria-hidden="true" class="text-zinc-300 dark:text-zinc-600">
+        /
+      </span>
+      <span>
+        <span class="font-semibold text-primary tabular-nums">{categories.length}</span>
+        {categories.length === 1 ? ' category' : ' categories'}
+      </span>
+    </p>
+    <SocialList />
+  </div>
+
+  {/* Newspaper masthead double rule: thick over thin, both in ink color, the lower line slightly lighter */}
+  <div aria-hidden="true" class="mt-6">
+    <div class="h-[3px]" style="background-color: rgb(var(--color-text-primary))"></div>
+    <div
+      class="mt-[3px] h-px opacity-60"
+      style="background-color: rgb(var(--color-text-primary))"
+    ></div>
+  </div>
+
+  <nav aria-label="Post categories" class="mt-4 flex flex-wrap items-baseline gap-x-7 gap-y-2">
+    {categories.map((category) => (
+      <a
+        class="masthead-cat-link text-sm transition-colors"
+        href={withBase(`/categories/${category.slug}`)}
+      >
+        {category.name}
+        <span class="ml-1 text-xs text-secondary tabular-nums">{category.count}</span>
+      </a>
+    ))}
+  </nav>
+</section>
+
+<style>
+  .masthead-cat-link {
+    color: rgb(var(--color-text-primary) / 0.82);
+  }
+  .masthead-cat-link:hover {
+    color: rgb(var(--color-accent));
+  }
+</style>

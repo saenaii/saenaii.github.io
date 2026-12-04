@@ -1,42 +1,38 @@
-import { defineCollection } from "astro:content";
-import { z } from "astro/zod";
-import { glob } from "astro/loaders";
-import config from "@/config";
-
-export const BLOG_PATH = "src/content/posts";
+// Content Layer API (Astro 7): collection definitions moved here from src/content/config.ts.
+// category is now a first-class field alongside tags (per Ethan's call); defaults to
+// "Uncategorized" when missing.
+import { defineCollection } from 'astro:content'
+import { glob } from 'astro/loaders'
+import { z } from 'astro/zod'
 
 const posts = defineCollection({
-  loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: `./${BLOG_PATH}` }),
-  schema: ({ image }) =>
-    z.object({
-      author: z.string().default(config.site.author),
-      pubDatetime: z.date(),
-      modDatetime: z.date().optional().nullable(),
-      title: z.string(),
-      featured: z.boolean().optional(),
-      draft: z.boolean().optional(),
-      tags: z.array(z.string()).default(["others"]),
-      ogImage: image().or(z.string()).optional(),
-      description: z.string(),
-      canonicalURL: z.string().optional(),
-      hideEditPost: z.boolean().optional(),
-      hideToc: z.boolean().optional(),
-      // An empty value means "not set", so the site timezone applies.
-      timezone: z
-        .string()
-        .optional()
-        .transform(tz => tz || undefined),
-    }),
-});
-
-const pages = defineCollection({
-  loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/pages" }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/posts' }),
   schema: z.object({
     title: z.string(),
-    description: z.string().optional(),
-    ogImage: z.string().optional(),
-    canonicalURL: z.string().optional(),
+    date: z.date(),
+    lastMod: z.date().optional(),
+    summary: z.string().optional(),
+    cover: z.string().optional(),
+    category: z.string().default('Uncategorized'),
+    tags: z.array(z.string()).default([]),
+    // Series: posts with the same series value form one series (the series box renders at the
+    // end when there are ≥2); seriesOrder controls ordering within the series, and unset entries
+    // sort after set ones by date.
+    series: z.string().optional(),
+    seriesOrder: z.number().optional(),
+    comments: z.boolean().default(true),
+    draft: z.boolean().default(false),
+    sticky: z.number().default(0),
   }),
-});
+})
 
-export const collections = { posts, pages };
+const spec = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/spec' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    comments: z.boolean().default(true),
+  }),
+})
+
+export const collections = { posts, spec }

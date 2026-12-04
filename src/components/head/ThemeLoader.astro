@@ -1,0 +1,43 @@
+<script is:inline>
+  // Runs synchronously inline: sets the theme before first paint to avoid a white flash in dark mode.
+  // Kept in sync with @/utils/theme.ts (inline scripts cannot import, so this is a copy):
+  // a minimal reimplementation of getLocalTheme / getSystemTheme / changePageTheme.
+  function getSystemTheme() {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  }
+
+  function getLocalTheme() {
+    const local = localStorage.getItem('gyoza-theme')
+    if (local === 'dark' || local === 'light') {
+      return local
+    }
+    localStorage.setItem('gyoza-theme', 'system')
+    return 'system'
+  }
+
+  // Mourning days
+  const MOURNING_DAYS = ['4-4', '5-12', '7-7', '9-18', '12-13']
+
+  function isMourningDay() {
+    const today = new Date()
+    const dateStr = `${today.getMonth() + 1}-${today.getDate()}`
+    return MOURNING_DAYS.includes(dateStr)
+  }
+
+  function load() {
+    const localTheme = getLocalTheme()
+    document.documentElement.setAttribute('data-theme-mode', localTheme)
+    document.documentElement.setAttribute(
+      'data-theme',
+      localTheme === 'system' ? getSystemTheme() : localTheme,
+    )
+    if (isMourningDay()) {
+      document.documentElement.classList.add('gray')
+    }
+  }
+
+  load()
+
+  // Re-apply theme and mourning-day styles after View Transitions navigation
+  document.addEventListener('astro:after-swap', load)
+</script>

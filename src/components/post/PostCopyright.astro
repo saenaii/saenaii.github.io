@@ -1,0 +1,74 @@
+---
+// Replaces the original React PostCopyright: last-modified time is formatted server-side and
+// rendered directly (the original computed it in a client useEffect with the same result);
+// link copying uses the hand-written toast (replacing react-toastify).
+import { author, site } from '@/config.json'
+import { getFormattedDateTime } from '@/utils/date'
+import { withBase } from '@/utils/url'
+
+interface Props {
+  title: string
+  slug: string
+  lastMod: Date
+}
+
+const { title, slug, lastMod } = Astro.props
+
+// slug is root-relative; add the base first, then build the full site URL, otherwise the subpath
+// gets swallowed by new URL's absolute path
+const url = new URL(withBase(slug), site.url).href
+const lastModStr = getFormattedDateTime(lastMod)
+---
+
+<section class="text-xs leading-loose text-secondary">
+  <p>Title: {title}</p>
+  <p>Author: {author.name}</p>
+  <p class="break-all">
+    <span>Link: {url}</span>
+    <span role="button" class="cursor-pointer select-none" data-copy-url={url}>
+      [copy]
+    </span>
+  </p>
+  <p>Last updated: {lastModStr}</p>
+  <hr class="my-3 border-primary" />
+  <div>
+    <p>
+      For commercial reuse, please contact the author for permission. For non-commercial reuse,
+      please credit this post and link back to it. You may copy and redistribute the work in any
+      medium or format, and remix, transform, and build upon it, as long as derivative works are
+      shared under the same license.
+      <br />
+      This work is licensed under
+      <a
+        class="hover:underline hover:text-accent underline-offset-2"
+        href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        CC BY-NC-SA 4.0.
+      </a>
+    </p>
+  </div>
+</section>
+
+<script>
+  import { copyText } from '@/utils/clipboard'
+
+  function initCopyButtons() {
+    document.querySelectorAll<HTMLElement>('[data-copy-url]').forEach((el) => {
+      if (el.dataset.bound === 'true') return
+      el.dataset.bound = 'true'
+      el.addEventListener('click', async () => {
+        const ok = await copyText(el.dataset.copyUrl!)
+        if (ok) {
+          window.toast?.success('Post link copied')
+        } else {
+          window.toast?.error('Copy failed — please copy manually')
+        }
+      })
+    })
+  }
+
+  document.addEventListener('astro:page-load', initCopyButtons)
+  initCopyButtons()
+</script>
