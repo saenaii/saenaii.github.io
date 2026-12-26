@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 900" role="img" aria-labelledby="title desc">
+  <title id="title">The same keys in a chained hash table and a Swiss Table</title>
+  <desc id="desc">Both diagrams contain the same four keys: plum, 100, 011, and 110. In separate chaining, bucket indices group keys into chains. In the Swiss Table, the lookup key 011 is hashed, the illustrative hash result is split into H1 and H2, H1 selects group 5, and H2 fingerprint 42 filters the group's control bytes. Group 5 is highlighted among groups 4, 5, and 6; full-key comparison confirms key 011.</desc>
+  <style>
+    text{font:16px system-ui,-apple-system,sans-serif;fill:#e8edf2}.muted{fill:#aeb9c3;font-size:14px}.heading{font-size:22px;font-weight:700}.label{font-size:14px;font-weight:700}.box{fill:#202a33;stroke:#657789;stroke-width:2}.key{fill:#233c31;stroke:#9bd57b;stroke-width:2}.tag{fill:#293e50;stroke:#76b9e8;stroke-width:2}.focus{fill:#22352e;stroke:#a2db7d;stroke-width:3}.hit{fill:#305a3b;stroke:#b3ea91;stroke-width:2}.line{stroke:#aeb9c3;stroke-width:2;fill:none;marker-end:url(#arrow);stroke-linecap:round;stroke-linejoin:round}
+  </style>
+  <defs><marker id="arrow" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0.8L10 5 0 9.2Z" fill="#aeb9c3"/></marker></defs>
+  <rect width="1120" height="900" rx="18" fill="#171d23"/>
+  <text class="heading" x="32" y="42">Same data in both tables</text>
+  <text x="32" y="76">Keys: plum · 100 · 011 · 110</text>
+  <text class="muted" x="32" y="101">We look up key 011 in each layout. The data is the same; the storage and collision handling differ.</text>
+
+  <text class="heading" x="32" y="151">Traditional hash table · separate chaining</text>
+  <text class="muted" x="32" y="177">hash(key) maps each key to a bucket; keys with the same bucket index share its chain.</text>
+  <rect class="box" x="32" y="196" width="230" height="45" rx="8"/><text x="52" y="224">hash(011) → bucket 2</text>
+  <text class="label muted" x="32" y="269">bucket array</text>
+  <rect class="box" x="32" y="282" width="160" height="50" rx="8"/><text x="79" y="313">bucket 0</text>
+  <rect class="box" x="260" y="282" width="170" height="50" rx="8"/><text x="307" y="313">key plum</text>
+  <path class="line" d="M192 307H252"/>
+  <rect class="box" x="32" y="342" width="160" height="50" rx="8"/><text x="79" y="373">bucket 1</text>
+  <rect class="box" x="260" y="342" width="170" height="50" rx="8"/><text x="317" y="373">key 100</text>
+  <path class="line" d="M192 367H252"/>
+  <rect class="focus" x="32" y="402" width="160" height="50" rx="8"/><text x="79" y="433">bucket 2</text>
+  <rect class="box" x="260" y="402" width="170" height="50" rx="8"/><text x="317" y="433">key 110</text>
+  <rect class="hit" x="500" y="402" width="170" height="50" rx="8"/><text x="557" y="433">key 011 ✓</text>
+  <path class="line" d="M192 427H252"/>
+  <path class="line" d="M430 427H492"/>
+  <text class="muted" x="704" y="292">Lookup path</text>
+  <text x="704" y="321">key 011 → hash → bucket 2</text>
+  <text x="704" y="350">→ compare full keys in its chain</text>
+  <text class="muted" x="704" y="394">110 differs; 011 matches.</text>
+
+  <path d="M28 482H1092" stroke="#35414c" stroke-width="2"/>
+  <text class="heading" x="32" y="523">Swiss Table · open addressing</text>
+  <text class="muted" x="32" y="549">The same keys live in slots. H1 chooses a starting group; H2 filters that group’s control bytes.</text>
+
+  <rect class="key" x="32" y="570" width="120" height="48" rx="8"/><text x="53" y="600">key 011</text>
+  <path class="line" d="M152 594H173"/>
+  <rect class="box" x="179" y="570" width="130" height="48" rx="8"/><text x="201" y="600">hash(key)</text>
+  <path class="line" d="M309 594H330"/>
+  <rect class="box" x="336" y="570" width="170" height="48" rx="8"/><text x="352" y="600">64-bit hash result</text>
+  <path class="line" d="M506 594H527"/>
+  <rect class="box" x="533" y="570" width="130" height="48" rx="8"/><text x="557" y="600">split bits</text>
+  <path class="line" d="M663 594H675V580H696"/>
+  <path class="line" d="M675 594V632H696"/>
+  <rect class="tag" x="702" y="558" width="190" height="44" rx="8"/><text x="716" y="586">H1 = 5 → group 5</text>
+  <rect class="tag" x="702" y="610" width="190" height="44" rx="8"/><text x="716" y="638">H2 = 42 → fingerprint</text>
+  <text class="muted" x="914" y="577">Illustrative:</text>
+  <text class="muted" x="914" y="599">H1 and H2 use</text>
+  <text class="muted" x="914" y="621">different hash bits;</text>
+  <text class="muted" x="914" y="643">neither causes the other.</text>
+
+  <text class="label muted" x="44" y="690">neighboring groups in the slot array (illustrative)</text>
+  <rect class="box" x="32" y="706" width="320" height="162" rx="12"/>
+  <text class="label muted" x="52" y="733">group 4</text>
+  <text class="muted" x="52" y="762">control byte / H2</text><text class="muted" x="208" y="762">key</text>
+  <rect class="box" x="48" y="774" width="145" height="39" rx="6"/><text class="muted" x="88" y="799">H2 31</text>
+  <rect class="box" x="204" y="774" width="130" height="39" rx="6"/><text x="244" y="799">plum</text>
+  <text class="muted" x="52" y="845">other slots empty</text>
+
+  <rect class="focus" x="376" y="696" width="368" height="172" rx="12"/>
+  <text class="label" x="396" y="725">group 5 · H1 starts lookup here</text>
+  <text class="muted" x="396" y="752">control byte / H2</text><text class="muted" x="590" y="752">key in same slot</text>
+  <rect class="box" x="392" y="764" width="180" height="39" rx="6"/><text class="muted" x="454" y="789">H2 17 · skip</text>
+  <rect class="box" x="584" y="764" width="144" height="39" rx="6"/><text x="632" y="789">110</text>
+  <rect class="hit" x="392" y="813" width="180" height="39" rx="6"/><text x="454" y="838">H2 42 · match</text>
+  <rect class="hit" x="584" y="813" width="144" height="39" rx="6"/><text x="632" y="838">011 ✓</text>
+
+  <rect class="box" x="768" y="706" width="320" height="162" rx="12"/>
+  <text class="label muted" x="788" y="733">group 6</text>
+  <text class="muted" x="788" y="762">control byte / H2</text><text class="muted" x="944" y="762">key</text>
+  <rect class="box" x="784" y="774" width="145" height="39" rx="6"/><text class="muted" x="824" y="799">H2 09</text>
+  <rect class="box" x="940" y="774" width="130" height="39" rx="6"/><text x="980" y="799">100</text>
+  <text class="muted" x="788" y="845">other slots empty</text>
+</svg>

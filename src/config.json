@@ -1,21 +1,21 @@
 {
   "site": {
     "url": "https://saenaii.github.io",
-    "title": "Chisato's Blog",
+    "title": "Ke's Blog",
     "description": "Notes on software, learning, and everything in between.",
-    "keywords": "Chisato, blog, software, programming, notes",
+    "keywords": "Ke, blog, software, programming, notes",
     "lang": "en",
     "favicon": "/logo.svg",
     "appleTouchIcon": "/apple-touch-icon.png",
     "ogImage": "/og-image.png"
   },
   "author": {
-    "name": "Chisato",
+    "name": "Ke",
     "twitterId": "",
     "avatar": "/logo.svg"
   },
   "hero": {
-    "name": "Chisato",
+    "name": "Ke",
     "bio": "I write about software, tools, and ideas I'm exploring. Some posts are polished essays; others are working notes. This is my corner of the internet for things worth keeping.",
     "socials": [
       {

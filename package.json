@@ -22,7 +22,7 @@
     "tailwindcss": "^4.3.5",
     "unist-util-visit": "^5.0.0"
   },
-  "description": "Chisato's personal blog, built with Astro and the Folio theme.",
+  "description": "Ke's personal blog, built with Astro and the Folio theme.",
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@inquirer/prompts": "^8.8.1",
@@ -35,7 +35,7 @@
     "node": ">=22.12"
   },
   "license": "MIT",
-  "name": "chisato-blog",
+  "name": "ke-blog",
   "scripts": {
     "astro": "astro",
     "build": "astro check && astro build && pagefind --site dist",

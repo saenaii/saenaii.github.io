@@ -1,4 +1,4 @@
-# Chisato's Blog
+# Ke's Blog
 
 My personal blog, built with [Astro](https://astro.build/) and the
 [Folio](https://github.com/ethanmakes/astro-folio) theme. Published with GitHub
@@ -54,7 +54,7 @@ Pages such as `/about` are Markdown files in `src/content/spec/`.
 
 ## Deployment
 
-Every push to `main` triggers `.github/workflows/deploy.yml`, which builds the
+Every push to `master` triggers `.github/workflows/deploy.yml`, which builds the
 site and publishes it to GitHub Pages.
 
 One-time setup: in the repository, go to **Settings → Pages** and set
@@ -74,4 +74,4 @@ Theme: [Folio](https://github.com/ethanmakes/astro-folio) by Ethan, rebuilt
 from [astro-gyoza](https://github.com/lxchapu/astro-gyoza) by lxchapu. MIT
 licensed — see `LICENSE`.
 
-Post content is © Chisato.
+Post content is © Ke.

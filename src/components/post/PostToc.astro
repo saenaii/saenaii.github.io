@@ -23,7 +23,8 @@ const { headings } = Astro.props
         style={`width: ${4 * (7 - item.depth)}px`}
       />
       <a
-        class="post-toc-link inline-block pl-8 opacity-0 transition-opacity duration-300 group-hover:opacity-100 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+        class="post-toc-link inline-block pl-8 transition-colors duration-200 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+        style="opacity: 1"
         href={`#${item.slug}`}
       >
         <span>{item.text}</span>

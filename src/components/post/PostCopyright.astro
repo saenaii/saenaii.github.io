@@ -2,34 +2,31 @@
 // Replaces the original React PostCopyright: last-modified time is formatted server-side and
 // rendered directly (the original computed it in a client useEffect with the same result);
 // link copying uses the hand-written toast (replacing react-toastify).
-import { author, site } from '@/config.json'
-import { getFormattedDateTime } from '@/utils/date'
+import { site } from '@/config.json'
+import { getFormattedDate } from '@/utils/date'
 import { withBase } from '@/utils/url'
 
 interface Props {
-  title: string
   slug: string
   lastMod: Date
 }
 
-const { title, slug, lastMod } = Astro.props
+const { slug, lastMod } = Astro.props
 
 // slug is root-relative; add the base first, then build the full site URL, otherwise the subpath
 // gets swallowed by new URL's absolute path
 const url = new URL(withBase(slug), site.url).href
-const lastModStr = getFormattedDateTime(lastMod)
+const lastModDate = getFormattedDate(lastMod)
 ---
 
 <section class="text-xs leading-loose text-secondary">
-  <p>Title: {title}</p>
-  <p>Author: {author.name}</p>
   <p class="break-all">
-    <span>Link: {url}</span>
+    <span>Permalink: {url}</span>
     <span role="button" class="cursor-pointer select-none" data-copy-url={url}>
       [copy]
     </span>
   </p>
-  <p>Last updated: {lastModStr}</p>
+  <p>Last updated: {lastModDate}</p>
   <hr class="my-3 border-primary" />
   <div>
     <p>

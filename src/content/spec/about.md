@@ -4,7 +4,7 @@ description: A bit about me and this blog.
 comments: false
 ---
 
-Hi, I'm Chisato. Welcome to my blog.
+Hi, I'm Ke. Welcome to my blog.
 
 This is a place where I write down what I learn — mostly about software engineering, tools, and the occasional side project. I believe in learning in public and keeping notes that future me will thank me for.
 

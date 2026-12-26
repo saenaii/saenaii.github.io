@@ -148,7 +148,7 @@ const lastMod = current.data.lastMod || current.data.date
             </button>
           )}
         </div>
-        <PostCopyright title={current.data.title} slug={mdSlug} lastMod={lastMod} />
+        <PostCopyright slug={mdSlug} lastMod={lastMod} />
         {seriesPosts.length >= 2 && (
           <PostSeries name={current.data.series!} posts={seriesPosts} currentId={current.id} />
         )}
